@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Coffee Shop Probability Laboratory — 1 Situation, 7 Distributions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF6F0;
+      color: #2C1E16;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C3B3;
+      border-radius: 999px;
+    }
+    /* Custom range slider styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 8px;
+      background: #E6D7C8;
+      border-radius: 999px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #8B4513;
+      border: 2px solid #FFFDF9;
+      box-shadow: 0 2px 5px rgba(44,30,22,0.3);
+      margin-top: -6px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-[#2C1E16] text-[#FAF6F0] px-4 py-3 sm:px-6 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#D97706] flex items-center justify-center text-xl shadow-inner">
+          ☕
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#FFF8EE]">
+            The Coffee Shop Probability Laboratory
+          </h1>
+          <p class="text-xs text-[#D6C3B3]">
+            Ek hi Café Situation • 7 Alag Sawal (Random Variables) • Live Discovery Simulator
+          </p>
+        </div>
+      </div>
+
+      <!-- Sound & Global Quick Info -->
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <button id="soundToggleBtn" onclick="toggleSound()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#3E2B20] hover:bg-[#4F3729] text-[#FDE68A] border border-[#5C4132] transition cursor-pointer">
+          <span id="soundIcon">🔔</span>
+          <span id="soundText">Shop Bell: ON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 7 DISTRIBUTION TABS -->
+  <nav class="bg-[#EFE6DA] border-b border-[#DFD1C0] px-3 py-2.5 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto pb-1" id="tabsContainer">
+      <!-- Tabs injected via JS -->
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT GRID -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex-1 flex flex-col gap-4">
+
+    <!-- ACTIVE QUESTION BANNER -->
+    <section class="bg-white rounded-2xl p-4 border border-[#E5D7C6] shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="distBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/30">
+            1. Bernoulli (Discrete)
+          </span>
+          <span id="rvTag" class="mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F3ECE4] text-[#5C4033]">
+            X ∈ {0, 1}
+          </span>
+        </div>
+        <h2 id="questionTitle" class="text-base sm:text-lg font-bold text-[#2C1E16]">
+          "Kya agla aane wala customer Espresso order karega? (Yes = 1, No = 0)"
+        </h2>
+        <p id="questionSub" class="text-xs sm:text-sm text-[#6B5344]">
+          Har customer ke aane par darwaze ki bell bajti hai. Dekhiye woh Espresso mangta hai ya normal coffee!
+        </p>
+      </div>
+
+      <!-- ACTION CONTROLS -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="stepOneTrial()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#8B4513] hover:bg-[#70360D] text-white shadow-sm active:scale-95 transition cursor-pointer">
+          +1 Event Run
+        </button>
+        <button id="playPauseBtn" onclick="togglePlay()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#15803D] hover:bg-[#166534] text-white shadow-sm active:scale-95 transition cursor-pointer">
+          ▶ Auto Play
+        </button>
+        <button onclick="fastForward(100)"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#D97706] hover:bg-[#B45309] text-white shadow-sm active:scale-95 transition cursor-pointer">
+          ⚡ +100 Trials
+        </button>
+        <button onclick="resetSimulation()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F3ECE4] hover:bg-[#E6D7C8] text-[#4A3525] border border-[#D6C3B3] transition cursor-pointer">
+          ↺ Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN WORKSPACE: LEFT = ANIMATED CAFE STAGE, RIGHT = LIVE GRAPH & INTUITION -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN: ANIMATED COFFEE SHOP CANVAS + SLIDERS (5 cols on lg) -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- COZY CAFE ANIMATED STAGE -->
+        <div class="bg-[#2C1E16] rounded-2xl p-2.5 shadow-md border border-[#4A3525]">
+          <div class="flex items-center justify-between px-2 pb-2 text-xs text-[#E6D7C8]">
+            <span class="font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Live Café Entrance & Counter
+            </span>
+            <span id="liveEventBanner" class="mono text-[11px] text-[#FDE68A] truncate max-w-[210px]">
+              Waiting for next event...
+            </span>
+          </div>
+          <div class="relative w-full rounded-xl overflow-hidden bg-[#FDF8F2]" style="aspect-ratio: 16 / 10;">
+            <canvas id="cafeCanvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE PARAMETERS & SLIDERS CARD -->
+        <div class="bg-white rounded-2xl p-4 border border-[#E5D7C6] shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#2C1E16] flex items-center gap-1.5">
+              🎛️ Experiment Controls (Khud Badal Kar Dekhein)
+            </h3>
+            <span id="trialCounterBadge" class="mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#92400E]">
+              Trials: 0
+            </span>
+          </div>
+
+          <div id="slidersContainer" class="space-y-3 pt-1">
+            <!-- Dynamic sliders injected here -->
+          </div>
+
+          <!-- Special CLT / Normal Morph Callout when applicable -->
+          <div id="specialAlertBox" class="hidden rounded-xl p-3 bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#065F46] leading-relaxed">
+          </div>
+        </div>
+
+        <!-- FORMULA & STATS COMPARISON CARD -->
+        <div class="bg-white rounded-2xl p-4 border border-[#E5D7C6] shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#2C1E16]">📐 Formula & Live Convergence</h3>
+            <span class="text-[11px] text-[#7A6252]">Theory vs. Your Simulation</span>
+          </div>
+
+          <div id="formulaBox" class="mono text-xs bg-[#FAF6F0] border border-[#E6D7C8] rounded-xl p-3 text-[#3E2723] overflow-x-auto">
+            <!-- Formula injected here -->
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-[#FAF6F0] rounded-xl p-2.5 border border-[#E6D7C8]">
+              <div class="text-[#7A6252] font-medium">Theoretical Mean E[X]</div>
+              <div id="theoMean" class="mono text-sm font-bold text-[#8B4513] mt-0.5">0.30</div>
+              <div class="text-[11px] text-[#6B5344] mt-1">Simulated: <span id="empMean" class="mono font-bold text-[#2C1E16]">—</span></div>
+            </div>
+            <div class="bg-[#FAF6F0] rounded-xl p-2.5 border border-[#E6D7C8]">
+              <div class="text-[#7A6252] font-medium">Theoretical Var(X)</div>
+              <div id="theoVar" class="mono text-sm font-bold text-[#8B4513] mt-0.5">0.21</div>
+              <div class="text-[11px] text-[#6B5344] mt-1">Simulated: <span id="empVar" class="mono font-bold text-[#2C1E16]">—</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: REAL-TIME GRAPH & SCIENTIST DISCOVERY NOTES (7 cols on lg) -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+
+        <!-- GRAPH CARD -->
+        <div class="bg-white rounded-2xl p-4 border border-[#E5D7C6] shadow-sm flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 id="chartTitle" class="text-sm sm:text-base font-bold text-[#2C1E16]">
+                Live Probability Distribution Graph
+              </h3>
+              <p id="chartSubtitle" class="text-xs text-[#7A6252]">
+                Bars = Aapke Café simulation ka asli data | Dashed Gold Curve = Exact Mathematical Formula
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs shrink-0">
+              <span class="flex items-center gap-1.5 font-medium text-[#5C4033]">
+                <span class="w-3 h-3 rounded-sm bg-[#B45309]/80 inline-block"></span> Simulated
+              </span>
+              <span class="flex items-center gap-1.5 font-medium text-[#15803D]">
+                <span class="w-3 h-1 bg-[#15803D] inline-block"></span> Theoretical
+              </span>
+            </div>
+          </div>
+
+          <div class="relative w-full bg-[#FFFDF9] rounded-xl border border-[#EFE6DA] p-2" style="height: 310px;">
+            <canvas id="chartCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- RECENT OUTCOMES TICKER -->
+          <div class="flex items-center gap-2 bg-[#FAF6F0] px-3 py-2 rounded-xl border border-[#E6D7C8] overflow-hidden">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#8B4513] shrink-0">
+              Recent X Values:
+            </span>
+            <div id="recentTicker" class="mono text-xs text-[#4A3525] flex items-center gap-1.5 overflow-x-auto">
+              <span class="text-[#9C8474] italic">Click "+1 Event Run" or "Auto Play" to start...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHY THIS SHAPE? (SCIENTIST INTUITION DISCOVERY BOX) -->
+        <div class="bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7]/60 rounded-2xl p-4 sm:p-5 border border-[#F59E0B]/40 shadow-sm space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🧠</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-[#78350F]">
+              Why Does This Graph Have This Exact Shape? (Ratta Nahi, Intuition!)
+            </h3>
+          </div>
+          <p id="whyShapeText" class="text-xs sm:text-sm text-[#451A03] leading-relaxed">
+            <!-- Hinglish intuitive explanation injected here -->
+          </p>
+          <div id="mentalAnchorTip" class="pt-2 border-t border-[#F59E0B]/25 text-xs font-semibold text-[#92400E] flex items-start gap-2">
+            <span>💡</span>
+            <span id="mentalAnchorText"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO ENGINE (Gentle Shop Door Bell Chime using Web Audio API)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      const icon = document.getElementById('soundIcon');
+      const text = document.getElementById('soundText');
+      if (soundEnabled) {
+        icon.textContent = '🔔';
+        text.textContent = 'Shop Bell: ON';
+        btn.classList.remove('opacity-60');
+        ringShopBellSound();
+      } else {
+        icon.textContent = '🔕';
+        text.textContent = 'Shop Bell: OFF';
+        btn.classList.add('opacity-60');
+      }
+    }
+
+    function ringShopBellSound() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+
+        // Primary bell chime harmonic (high metallic ding)
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(1567.98, now); // G6
+        osc2.frequency.setValueAtTime(3135.96, now); // G7 overtone
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.7);
+        osc2.stop(now + 0.7);
+      } catch (e) {
+        // Ignore audio block if browser hasn't had gesture yet
+      }
+    }
+
+    // =========================================================================
+    // 2. DISTRIBUTION DEFINITIONS (The 7 Coffee Shop Questions)
+    // =========================================================================
+    const DISTRIBUTIONS = {
+      bernoulli: {
+        id: 'bernoulli',
+        tabLabel: '1. Bernoulli',
+        badge: '1. Bernoulli • Discrete Atom',
+        rvTag: 'X ∈ {0, 1}',
+        question: '"Kya agla aane wala customer Espresso order karega? (Yes = 1, No = 0)"',
+        subtitle: 'Har single customer ek trial hai. Door bell bajti hai aur woh ya toh Espresso leta hai (1) ya Regular (0).',
+        isDiscrete: true,
+        params: { p: 0.30 },
+        sliders: [
+          { key: 'p', label: 'Espresso Probability (p)', min: 0.05, max: 0.95, step: 0.05, unit: '' }
+        ],
+        formulaHtml: 'P(X = x) = p<sup>x</sup> (1 - p)<sup>1-x</sup>, &nbsp; x ∈ {0, 1}',
+        getTheoryStats: (params) => ({
+          mean: params.p,
+          variance: params.p * (1 - params.p)
+        }),
+        whyShape: 'Yahan sirf ek hi customer ka faisla dekha ja raha hai, isliye graph mein sirf <strong>do khambe (2 bars)</strong> hain: <strong>0 (No Espresso)</strong> aur <strong>1 (Espresso)</strong>. Yeh poori probability duniya ki sabse chhoti eent (atom) hai—baaki saare distributions isi ek coin-flip se paida hote hain.',
+        anchor: 'Door bell baji → 1 customer andar aaya → Sirf Yes (1) ya No (0) dekha = Bernoulli!',
+        sampleTrial: (params) => {
+          const isEsp = Math.random() < params.p;
+          return {
+            x: isEsp ? 1 : 0,
+            banner: isEsp ? 'Customer ordered Espresso! (X = 1)' : 'Customer ordered Latte/Tea (X = 0)',
+            visualType: 'single',
+            isEspresso: isEsp,
+            elapsedDeltaMin: 12
+          };
+        },
+        getSupportAndPMF: (params) => {
+          return [
+            { x: 0, label: '0 (No)', prob: 1 - params.p },
+            { x: 1, label: '1 (Yes)', prob: params.p }
+          ];
+        }
+      },
+
+      binomial: {
+        id: 'binomial',
+        tabLabel: '2. Binomial',
+        badge: '2. Binomial • Fixed Trials Count',
+        rvTag: 'X ∈ {0, 1, ..., n}',
+        question: '"Agle n customers mein se total kitne log Espresso order karenge?"',
+        subtitle: 'Ab hum n customers ka ek group dekhte hain aur ginte hain ki total kitne Espresso cups bike.',
+        isDiscrete: true,
+        params: { n: 10, p: 0.30 },
+        sliders: [
+          { key: 'n', label: 'Number of Customers (n)', min: 4, max: 25, step: 1, unit: '' },
+          { key: 'p', label: 'Espresso Probability (p)', min: 0.05, max: 0.95, step: 0.05, unit: '' }
+        ],
+        formulaHtml: 'P(X = x) = <sup>n</sup>C<sub>x</sub> · p<sup>x</sup> (1 - p)<sup>n-x</sup>, &nbsp; x = 0, 1, ..., n',
+        getTheoryStats: (params) => ({
+          mean: params.n * params.p,
+          variance: params.n * params.p * (1 - params.p)
+        }),
+        whyShape: 'Graph <strong>beech mein pahad (Bell shape)</strong> kyun banata hai? Kyunki agar n=10 customers aaye, toh <strong>0 Espresso</strong> ya <strong>10 ke 10 Espresso</strong> hone ka sirf <strong>1 hi raasta</strong> hota hai. Lekin average (np = 3) ke aas-paas orders aane ke <strong>120+ combinations (<sup>10</sup>C<sub>3</sub>)</strong> hote hain! Zyada raaste = uncha pahad.',
+        anchor: 'Fixed n=10 customers ki line mein kitne haath Espresso ke liye uthe = Binomial!',
+        sampleTrial: (params) => {
+          let count = 0;
+          for (let i = 0; i < params.n; i++) {
+            if (Math.random() < params.p) count++;
+          }
+          return {
+            x: count,
+            banner: `Batch of ${params.n}: ${count} Espressos! (X = ${count})`,
+            visualType: 'batch',
+            isEspresso: count > 0,
+            batchCount: count,
+            batchTotal: params.n,
+            elapsedDeltaMin: 30
+          };
+        },
+        getSupportAndPMF: (params) => {
+          const arr = [];
+          for (let k = 0; k <= params.n; k++) {
+            const prob = nCr(params.n, k) * Math.pow(params.p, k) * Math.pow(1 - params.p, params.n - k);
+            arr.push({ x: k, label: String(k), prob });
+          }
+          return arr;
+        }
+      },
+
+      geometric: {
+        id: 'geometric',
+        tabLabel: '3. Geometric',
+        badge: '3. Geometric • Waiting Trials',
+        rvTag: 'X ∈ {1, 2, 3, ...}',
+        question: '"Pehla Espresso order milne tak total kitne customers darwaze se aayenge?"',
+        subtitle: 'Barista intezar kar raha hai: Fail, Fail, Fail... aur jaise hi 1st Espresso order milta hai, hum count rok dete hain!',
+        isDiscrete: true,
+        params: { p: 0.35 },
+        sliders: [
+          { key: 'p', label: 'Espresso Probability (p)', min: 0.10, max: 0.85, step: 0.05, unit: '' }
+        ],
+        formulaHtml: 'P(X = x) = (1 - p)<sup>x-1</sup> · p, &nbsp; x = 1, 2, 3, ...',
+        getTheoryStats: (params) => ({
+          mean: 1 / params.p,
+          variance: (1 - params.p) / (params.p * params.p)
+        }),
+        whyShape: 'Yeh graph <strong>seedhiyon (stairs) ki tarah neeche kyun girta hai?</strong> Kyunki <strong>1st customer</strong> par hi Espresso milne ka chance sabse zyada (p) hai. 3rd ya 4th customer tak pahunchne ke liye pehle 2-3 logon ka "No" bolna zaroori hai—har agle step par ek aur (1-p) multiply hone se probability ghat-ti chali jaati hai!',
+        anchor: '1st Espresso milne tak kitne customers ka intezar kiya (Fail, Fail, Win) = Geometric!',
+        sampleTrial: (params) => {
+          let trials = 1;
+          while (Math.random() >= params.p && trials < 40) {
+            trials++;
+          }
+          return {
+            x: trials,
+            banner: `1st Espresso on customer #${trials}! (X = ${trials})`,
+            visualType: 'waitTrials',
+            isEspresso: true,
+            waitTrials: trials,
+            elapsedDeltaMin: trials * 8
+          };
+        },
+        getSupportAndPMF: (params) => {
+          const maxK = Math.min(22, Math.max(10, Math.ceil(5 / params.p)));
+          const arr = [];
+          for (let k = 1; k <= maxK; k++) {
+            const prob = Math.pow(1 - params.p, k - 1) * params.p;
+            arr.push({ x: k, label: String(k), prob });
+          }
+          return arr;
+        }
+      },
+
+      poisson: {
+        id: 'poisson',
+        tabLabel: '4. Poisson',
+        badge: '4. Poisson • Arrivals in 1 Hour',
+        rvTag: 'X ∈ {0, 1, 2, ...}',
+        question: '"Agle 1 ghante mein darwaze ki bell kitni baar bajegi (kitne customers aayenge)?"',
+        subtitle: 'Wall clock par 1 ghanta poora hone tak hum aane wale customers ginte hain. Rate = λ customers/hour.',
+        isDiscrete: true,
+        params: { lambda: 4 },
+        sliders: [
+          { key: 'lambda', label: 'Arrival Rate λ (customers / hour)', min: 1, max: 25, step: 1, unit: '/hr' }
+        ],
+        formulaHtml: 'P(X = x) = (e<sup>-λ</sup> · λ<sup>x</sup>) / x!, &nbsp; x = 0, 1, 2, ...',
+        getTheoryStats: (params) => ({
+          mean: params.lambda,
+          variance: params.lambda
+        }),
+        whyShape: 'Left mein <strong>0 par deewar</strong> hai kyunki 1 ghante mein "-2 customers" nahi aa sakte. Average (λ) ke paas graph upar uthta hai aur right mein ek <strong>lambi tail</strong> banata hai (kabhi-kabhi achanak bheed aa sakti hai). <strong>Slider ko λ ≥ 20 par le jaakar dekhiye</strong>—0 ki deewar door chhoot jaati hai aur yeh gol Bell Curve ban jaata hai!',
+        anchor: '1 ghante ki ghadi mein darwaze ki bell kitni baar baji = Poisson!',
+        sampleTrial: (params) => {
+          // Knuth's algorithm for Poisson sampling
+          const L = Math.exp(-params.lambda);
+          let k = 0;
+          let prod = 1;
+          do {
+            k++;
+            prod *= Math.random();
+          } while (prod > L);
+          const arrivals = k - 1;
+          return {
+            x: arrivals,
+            banner: `1 Hour passed: ${arrivals} customers entered! (X = ${arrivals})`,
+            visualType: 'poissonHour',
+            isEspresso: arrivals > 0,
+            arrivals,
+            elapsedDeltaMin: 60
+          };
+        },
+        getSupportAndPMF: (params) => {
+          const maxK = Math.max(12, Math.ceil(params.lambda + 4 * Math.sqrt(params.lambda)));
+          const arr = [];
+          for (let k = 0; k <= maxK; k++) {
+            const prob = poissonPMF(k, params.lambda);
+            arr.push({ x: k, label: String(k), prob });
+          }
+          return arr;
+        }
+      },
+
+      exponential: {
+        id: 'exponential',
+        tabLabel: '5. Exponential',
+        badge: '5. Exponential • Inter-Arrival Time',
+        rvTag: 'X ∈ [0, ∞) min',
+        question: '"Ek customer ke aane ke baad agle customer ki bell bajne mein kitne minutes lagenge?"',
+        subtitle: 'Stopwatch chalu hai! Do consecutive door bells ke beech ka continuous time gap X naapa ja raha hai.',
+        isDiscrete: false,
+        params: { lambda: 4 },
+        sliders: [
+          { key: 'lambda', label: 'Arrival Rate λ (customers / hour)', min: 1, max: 15, step: 1, unit: '/hr' }
+        ],
+        formulaHtml: 'f(x) = λ<sub>min</sub> · e<sup>-λ<sub>min</sub> x</sup>, &nbsp; x ≥ 0 &nbsp; (λ<sub>min</sub> = λ / 60)',
+        getTheoryStats: (params) => {
+          const ratePerMin = params.lambda / 60;
+          return {
+            mean: 1 / ratePerMin,
+            variance: 1 / (ratePerMin * ratePerMin)
+          };
+        },
+        whyShape: 'Yeh ek <strong>chikni phisalpatti (Smooth Downward Slide)</strong> hai. Kyunki customers bina kisi memory ke randomly aate hain, isliye agle 1-2 minute mein bell bajne ka chance sabse zyada hota hai. Bina kisi ke aaye 30-40 minute beet jaane ka chance exponentially girta jaata hai.',
+        anchor: 'Ek bell bajne ke baad agle bell tak stopwatch ka continuous time = Exponential!',
+        sampleTrial: (params) => {
+          const ratePerMin = params.lambda / 60;
+          const u = Math.max(1e-7, Math.random());
+          const waitMin = -Math.log(u) / ratePerMin;
+          return {
+            x: waitMin,
+            banner: `Next bell rang after ${waitMin.toFixed(1)} mins!`,
+            visualType: 'stopwatch',
+            isEspresso: Math.random() < 0.3,
+            waitMin,
+            elapsedDeltaMin: waitMin
+          };
+        },
+        getBinsAndPDF: (params, samples) => {
+          const ratePerMin = params.lambda / 60;
+          const maxVal = Math.max(30, Math.ceil((4.5 / ratePerMin) / 5) * 5);
+          const numBins = 16;
+          const binWidth = maxVal / numBins;
+          const bins = Array.from({ length: numBins }, (_, i) => ({
+            start: i * binWidth,
+            end: (i + 1) * binWidth,
+            mid: (i + 0.5) * binWidth,
+            count: 0,
+            pdf: ratePerMin * Math.exp(-ratePerMin * ((i + 0.5) * binWidth))
+          }));
+          samples.forEach(v => {
+            const idx = Math.min(numBins - 1, Math.floor(v / binWidth));
+            if (idx >= 0) bins[idx].count++;
+          });
+          return { bins, binWidth, maxVal };
+        }
+      },
+
+      uniform: {
+        id: 'uniform',
+        tabLabel: '6. Uniform',
+        badge: '6. Uniform • Flat Equal Chance',
+        rvTag: 'X ∈ [0, b] min',
+        question: '"Espresso machine har b minutes mein auto-clean hoti hai—aapko kitna wait karna padega?"',
+        subtitle: 'Aap bina ghadi dekhe kisi bhi random pal counter par pahunchti hain. 0 se b minutes tak har second barabar likely hai.',
+        isDiscrete: false,
+        params: { b: 10 },
+        sliders: [
+          { key: 'b', label: 'Machine Reset Cycle b (minutes)', min: 4, max: 20, step: 1, unit: ' min' }
+        ],
+        formulaHtml: 'f(x) = 1 / (b - a), &nbsp; x ∈ [0, b]',
+        getTheoryStats: (params) => ({
+          mean: params.b / 2,
+          variance: (params.b * params.b) / 12
+        }),
+        whyShape: 'Graph ek <strong>ekdum sapaat aayat (Flat Rectangle)</strong> kyun hai? Kyunki 2 minute wait karne ka chance, 5 minute wait karne ka chance, aur 9 minute wait karne ka chance <strong>100% barabar</strong> hai! Na beech mein koi pahad hai, na koi dhalan—har jagah unchai barabar (1/b).',
+        anchor: '0 se 10 min ke beech har second ka barabar intezar = Flat Rectangle (Uniform)!',
+        sampleTrial: (params) => {
+          const wait = Math.random() * params.b;
+          return {
+            x: wait,
+            banner: `Machine reset wait: ${wait.toFixed(2)} mins!`,
+            visualType: 'queue',
+            isEspresso: true,
+            waitMin: wait,
+            maxWait: params.b,
+            elapsedDeltaMin: wait
+          };
+        },
+        getBinsAndPDF: (params, samples) => {
+          const maxVal = params.b;
+          const numBins = 10;
+          const binWidth = maxVal / numBins;
+          const bins = Array.from({ length: numBins }, (_, i) => ({
+            start: i * binWidth,
+            end: (i + 1) * binWidth,
+            mid: (i + 0.5) * binWidth,
+            count: 0,
+            pdf: 1 / maxVal
+          }));
+          samples.forEach(v => {
+            const idx = Math.min(numBins - 1, Math.floor(v / binWidth));
+            if (idx >= 0) bins[idx].count++;
+          });
+          return { bins, binWidth, maxVal };
+        }
+      },
+
+      normal: {
+        id: 'normal',
+        tabLabel: '7. Normal (Bell)',
+        badge: '7. Normal / Gaussian • Sum of Effects',
+        rvTag: 'X ∈ (-∞, +∞)',
+        question: '"N chhote random factors (weather, rush, orders) ke judne se Café ka Daily Score / Revenue kya hoga?"',
+        subtitle: 'Central Limit Theorem ka jaadu: N ko 1 se badha kar 20 kijiye aur dekhiye kaise flat/random cheezein Bell Curve ban jaati hain!',
+        isDiscrete: false,
+        params: { N: 12 },
+        sliders: [
+          { key: 'N', label: 'Number of Independent Factors Summed (N)', min: 1, max: 30, step: 1, unit: ' factors' }
+        ],
+        formulaHtml: 'f(x) = (1 / σ√2π) · e<sup>-(x - μ)² / 2σ²</sup>',
+        getTheoryStats: (params) => {
+          // Each factor ~ Uniform(0, 10) -> mean 5, var 100/12. Average of N factors has mean 5, var (100/12)/N
+          return {
+            mean: 5.0,
+            variance: (100 / 12) / params.N
+          };
+        },
+        whyShape: 'Kudrat ka sabse bada niyam (<strong>Central Limit Theorem</strong>): Jab kisi cheez par <strong>bahut saare chhote-chhote independent factors</strong> (mausam, traffic, mood, discounts) ka asar judta hai, toh extreme bura ya extreme achha ek saath hona lagbhag namumkin hota hai—saare effects aapas mein balance hokar <strong>beech mein ek symmetric Bell Curve</strong> bana lete hain!',
+        anchor: 'Saikdon chhote random factors ka total sum/average = Symmetric Bell Curve (Normal)!',
+        sampleTrial: (params) => {
+          let sum = 0;
+          for (let i = 0; i < params.N; i++) {
+            sum += Math.random() * 10; // Uniform(0, 10) micro-factor
+          }
+          const avg = sum / params.N;
+          return {
+            x: avg,
+            banner: `Daily Revenue Index (N=${params.N} factors): ${avg.toFixed(2)}`,
+            visualType: 'revenue',
+            isEspresso: avg >= 5,
+            revenueScore: avg,
+            elapsedDeltaMin: 60
+          };
+        },
+        getBinsAndPDF: (params, samples) => {
+          const mu = 5.0;
+          const sigma = Math.sqrt((100 / 12) / params.N);
+          const minVal = 0;
+          const maxVal = 10;
+          const numBins = 20;
+          const binWidth = (maxVal - minVal) / numBins;
+          const bins = Array.from({ length: numBins }, (_, i) => {
+            const mid = minVal + (i + 0.5) * binWidth;
+            const pdf = (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((mid - mu) / sigma, 2));
+            return {
+              start: minVal + i * binWidth,
+              end: minVal + (i + 1) * binWidth,
+              mid,
+              count: 0,
+              pdf
+            };
+          });
+          samples.forEach(v => {
+            const idx = Math.min(numBins - 1, Math.floor((v - minVal) / binWidth));
+            if (idx >= 0) bins[idx].count++;
+          });
+          return { bins, binWidth, minVal, maxVal };
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. MATH HELPERS
+    // =========================================================================
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      if (r === 0 || r === n) return 1;
+      r = Math.min(r, n - r);
+      let res = 1;
+      for (let i = 1; i <= r; i++) {
+        res = (res * (n - i + 1)) / i;
+      }
+      return res;
+    }
+
+    function poissonPMF(k, lambda) {
+      // Log-space calculation to prevent overflow for lambda up to 25
+      let logP = -lambda + k * Math.log(lambda);
+      for (let i = 2; i <= k; i++) {
+        logP -= Math.log(i);
+      }
+      return Math.exp(logP);
+    }
+
+    // =========================================================================
+    // 4. APPLICATION & SIMULATION STATE
+    // =========================================================================
+    let currentKey = 'bernoulli';
+    let samples = [];
+    let isPlaying = false;
+    let playInterval = null;
+
+    // Animated Café State
+    const cafeState = {
+      bellAngle: 0,
+      bellVelocity: 0,
+      simMinutes: 9 * 60, // Starts at 09:00 AM
+      lastStopwatchMin: 0,
+      steamPhase: 0,
+      customers: [], // Active walking customer sprites
+      lastOutcomeTag: null
+    };
+
+    // =========================================================================
+    // 5. UI INITIALIZATION & TAB SWITCHING
+    // =========================================================================
+    function initTabs() {
+      const container = document.getElementById('tabsContainer');
+      container.innerHTML = '';
+      Object.values(DISTRIBUTIONS).forEach(dist => {
+        const btn = document.createElement('button');
+        btn.id = `tab-${dist.id}`;
+        btn.textContent = dist.tabLabel;
+        btn.onclick = () => selectDistribution(dist.id);
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer';
+        container.appendChild(btn);
+      });
+    }
+
+    function selectDistribution(key) {
+      currentKey = key;
+      if (isPlaying) togglePlay();
+      samples = [];
+      cafeState.customers = [];
+      cafeState.lastOutcomeTag = null;
+      cafeState.lastStopwatchMin = 0;
+
+      // Update Tab Highlight
+      Object.keys(DISTRIBUTIONS).forEach(k => {
+        const btn = document.getElementById(`tab-${k}`);
+        if (k === key) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-[#8B4513] text-white shadow-sm cursor-pointer';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-white/80 hover:bg-white text-[#5C4033] border border-[#DFD1C0] cursor-pointer';
+        }
+      });
+
+      const dist = DISTRIBUTIONS[key];
+      document.getElementById('distBadge').textContent = dist.badge;
+      document.getElementById('rvTag').textContent = dist.rvTag;
+      document.getElementById('questionTitle').textContent = dist.question;
+      document.getElementById('questionSub').textContent = dist.subtitle;
+      document.getElementById('formulaBox').innerHTML = dist.formulaHtml;
+      document.getElementById('whyShapeText').innerHTML = dist.whyShape;
+      document.getElementById('mentalAnchorText').textContent = dist.anchor;
+      document.getElementById('liveEventBanner').textContent = 'Ready — Run an event!';
+
+      renderSliders();
+      updateStatsAndChart();
+    }
+
+    function renderSliders() {
+      const dist = DISTRIBUTIONS[currentKey];
+      const container = document.getElementById('slidersContainer');
+      container.innerHTML = '';
+
+      dist.sliders.forEach(s => {
+        const val = dist.params[s.key];
+        const wrapper = document.createElement('div');
+        wrapper.className = 'space-y-1';
+        wrapper.innerHTML = `
+          <div class="flex justify-between text-xs font-semibold text-[#4A3525]">
+            <span>${s.label}</span>
+            <span id="slider-val-${s.key}" class="mono font-bold text-[#8B4513]">${val}${s.unit}</span>
+          </div>
+          <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${val}"
+            class="w-full" oninput="onSliderChange('${s.key}', this.value, '${s.unit}')" />
+        `;
+        container.appendChild(wrapper);
+      });
+
+      updateSpecialAlert();
+    }
+
+    function onSliderChange(key, rawVal, unit) {
+      const dist = DISTRIBUTIONS[currentKey];
+      dist.params[key] = parseFloat(rawVal);
+      document.getElementById(`slider-val-${key}`).textContent = `${dist.params[key]}${unit}`;
+      samples = []; // Reset empirical samples when underlying distribution changes
+      updateSpecialAlert();
+      updateStatsAndChart();
+    }
+
+    function updateSpecialAlert() {
+      const box = document.getElementById('specialAlertBox');
+      const dist = DISTRIBUTIONS[currentKey];
+      if (currentKey === 'poisson' && dist.params.lambda >= 18) {
+        box.classList.remove('hidden');
+        box.innerHTML = `✨ <strong>GATE Discovery Triggered (λ = ${dist.params.lambda} ≥ 18):</strong> Dekhiye! Left wall (0) ab bahut door chhoot gayi hai aur Poisson ki tail gayab hokar yeh ek <strong>Symmetric Normal Bell Curve</strong> ban gaya hai!`;
+      } else if (currentKey === 'normal') {
+        if (dist.params.N === 1) {
+          box.classList.remove('hidden');
+          box.innerHTML = `📊 <strong>N = 1 Factor:</strong> Abhi sirf 1 random factor hai, isliye graph <strong>Flat (Uniform)</strong> dikh raha hai. Slider badha kar N ≥ 10 kijiye!`;
+        } else if (dist.params.N >= 10) {
+          box.classList.remove('hidden');
+          box.innerHTML = `🔔 <strong>Central Limit Theorem Active (N = ${dist.params.N}):</strong> ${dist.params.N} independent factors ke judne se apne aap ek smooth <strong>Gaussian Bell Curve</strong> ubhar aaya hai!`;
+        } else {
+          box.classList.add('hidden');
+        }
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. SIMULATION EXECUTION (Step, Auto Play, Fast Forward, Reset)
+    // =========================================================================
+    function stepOneTrial(silent = false) {
+      const dist = DISTRIBUTIONS[currentKey];
+      const result = dist.sampleTrial(dist.params);
+      samples.push(result.x);
+
+      // Update café clock & bell physics
+      cafeState.simMinutes += result.elapsedDeltaMin;
+      cafeState.lastStopwatchMin = result.waitMin !== undefined ? result.waitMin : result.elapsedDeltaMin;
+      cafeState.lastOutcomeTag = result;
+
+      if (!silent) {
+        cafeState.bellVelocity = 0.24; // Swing the golden bell!
+        ringShopBellSound();
+        document.getElementById('liveEventBanner').textContent = result.banner;
+        spawnCafeCustomer(result);
+      }
+
+      updateStatsAndChart();
+    }
+
+    function fastForward(count) {
+      const dist = DISTRIBUTIONS[currentKey];
+      let lastRes = null;
+      for (let i = 0; i < count; i++) {
+        lastRes = dist.sampleTrial(dist.params);
+        samples.push(lastRes.x);
+      }
+      cafeState.simMinutes += count * 10;
+      cafeState.bellVelocity = 0.28;
+      ringShopBellSound();
+      if (lastRes) {
+        cafeState.lastOutcomeTag = lastRes;
+        document.getElementById('liveEventBanner').textContent = `+${count} trials done! Last: ${lastRes.banner}`;
+        spawnCafeCustomer(lastRes);
+      }
+      updateStatsAndChart();
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById('playPauseBtn');
+      if (isPlaying) {
+        btn.textContent = '⏸ Pause';
+        btn.classList.replace('bg-[#15803D]', 'bg-[#DC2626]');
+        btn.classList.replace('hover:bg-[#166534]', 'hover:bg-[#B91C1C]');
+        stepOneTrial(false);
+        playInterval = setInterval(() => stepOneTrial(false), 1250);
+      } else {
+        btn.textContent = '▶ Auto Play';
+        btn.classList.replace('bg-[#DC2626]', 'bg-[#15803D]');
+        btn.classList.replace('hover:bg-[#B91C1C]', 'hover:bg-[#166534]');
+        clearInterval(playInterval);
+      }
+    }
+
+    function resetSimulation() {
+      if (isPlaying) togglePlay();
+      samples = [];
+      cafeState.customers = [];
+      cafeState.lastOutcomeTag = null;
+      cafeState.lastStopwatchMin = 0;
+      document.getElementById('liveEventBanner').textContent = 'Reset complete. Ready!';
+      updateStatsAndChart();
+    }
+
+    function spawnCafeCustomer(result) {
+      // Keep max 3 active customer sprites walking across the café
+      if (cafeState.customers.length >= 3) {
+        cafeState.customers.shift();
+      }
+      const colors = ['#2563EB', '#D97706', '#059669', '#7C3AED', '#DB2777'];
+      const shirt = colors[Math.floor(Math.random() * colors.length)];
+
+      let bubbleText = '';
+      if (result.visualType === 'single') {
+        bubbleText = result.isEspresso ? '☕ Espresso! (X=1)' : '🍵 Latte (X=0)';
+      } else if (result.visualType === 'batch') {
+        bubbleText = `👥 ${result.batchCount}/${result.batchTotal} Espresso`;
+      } else if (result.visualType === 'waitTrials') {
+        bubbleText = `🎯 1st Win @ #${result.waitTrials}`;
+      } else if (result.visualType === 'poissonHour') {
+        bubbleText = `⏰ ${result.arrivals} came in 1hr`;
+      } else if (result.visualType === 'stopwatch') {
+        bubbleText = `⏱️ Gap: ${result.waitMin.toFixed(1)}m`;
+      } else if (result.visualType === 'queue') {
+        bubbleText = `⏳ Wait: ${result.waitMin.toFixed(1)}m`;
+      } else if (result.visualType === 'revenue') {
+        bubbleText = `💰 Score: ${result.revenueScore.toFixed(1)}`;
+      }
+
+      cafeState.customers.push({
+        x: 78, // Starts just inside the left door
+        targetX: 255 + Math.random() * 35,
+        shirtColor: shirt,
+        isEspresso: result.isEspresso,
+        bubbleText,
+        alpha: 1,
+        age: 0
+      });
+    }
+
+    // =========================================================================
+    // 7. STATS & CHART RENDERING (Empirical Bars + Theoretical Overlay)
+    // =========================================================================
+    function updateStatsAndChart() {
+      const dist = DISTRIBUTIONS[currentKey];
+      const stats = dist.getTheoryStats(dist.params);
+
+      document.getElementById('trialCounterBadge').textContent = `Trials: ${samples.length}`;
+      document.getElementById('theoMean').textContent = stats.mean.toFixed(2);
+      document.getElementById('theoVar').textContent = stats.variance.toFixed(2);
+
+      if (samples.length > 0) {
+        const n = samples.length;
+        const mean = samples.reduce((a, b) => a + b, 0) / n;
+        const variance = samples.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / n;
+        document.getElementById('empMean').textContent = mean.toFixed(2);
+        document.getElementById('empVar').textContent = variance.toFixed(2);
+      } else {
+        document.getElementById('empMean').textContent = '—';
+        document.getElementById('empVar').textContent = '—';
+      }
+
+      // Recent ticker
+      const ticker = document.getElementById('recentTicker');
+      if (samples.length === 0) {
+        ticker.innerHTML = '<span class="text-[#9C8474] italic">Click "+1 Event Run" or "Auto Play" to start...</span>';
+      } else {
+        const recent = samples.slice(-14).reverse();
+        ticker.innerHTML = recent.map((v, idx) => {
+          const disp = dist.isDiscrete ? v : v.toFixed(1);
+          const highlight = idx === 0
+            ? 'bg-[#8B4513] text-white font-bold'
+            : 'bg-white text-[#4A3525] border border-[#DFD1C0]';
+          return `<span class="px-2 py-0.5 rounded-md ${highlight}">${disp}</span>`;
+        }).join('');
+      }
+
+      drawDistributionChart();
+    }
+
+    function drawDistributionChart() {
+      const canvas = document.getElementById('chartCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { top: 24, right: 20, bottom: 38, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const dist = DISTRIBUTIONS[currentKey];
+
+      if (dist.isDiscrete) {
+        const items = dist.getSupportAndPMF(dist.params);
+        const total = samples.length;
+        const empProbs = items.map(it => {
+          if (total === 0) return 0;
+          const cnt = samples.filter(s => s === it.x).length;
+          return cnt / total;
+        });
+
+        const maxProb = Math.max(
+          0.15,
+          ...items.map(i => i.prob),
+          ...empProbs
+        ) * 1.18;
+
+        // Gridlines & Y-axis
+        drawAxesAndGrid(ctx, pad, plotW, plotH, maxProb, 'Probability P(X = x)');
+
+        const slotW = plotW / items.length;
+        const barW = Math.min(44, slotW * 0.62);
+
+        // Empirical Bars
+        items.forEach((it, idx) => {
+          const cx = pad.left + (idx + 0.5) * slotW;
+          const empH = (empProbs[idx] / maxProb) * plotH;
+          if (empH > 0) {
+            ctx.fillStyle = 'rgba(180, 83, 9, 0.78)';
+            ctx.beginPath();
+            ctx.roundRect(cx - barW / 2, pad.top + plotH - empH, barW, empH, [5, 5, 0, 0]);
+            ctx.fill();
+          }
+
+          // X-axis labels
+          if (items.length <= 16 || idx % 2 === 0) {
+            ctx.fillStyle = '#4A3525';
+            ctx.font = '600 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(it.label, cx, pad.top + plotH + 18);
+          }
+        });
+
+        // Theoretical PMF Dots + Dashed Line
+        ctx.save();
+        ctx.strokeStyle = '#15803D';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        items.forEach((it, idx) => {
+          const cx = pad.left + (idx + 0.5) * slotW;
+          const ty = pad.top + plotH - (it.prob / maxProb) * plotH;
+          if (idx === 0) ctx.moveTo(cx, ty);
+          else ctx.lineTo(cx, ty);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        items.forEach((it, idx) => {
+          const cx = pad.left + (idx + 0.5) * slotW;
+          const ty = pad.top + plotH - (it.prob / maxProb) * plotH;
+          ctx.fillStyle = '#15803D';
+          ctx.beginPath();
+          ctx.arc(cx, ty, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+      } else {
+        // Continuous Distribution (Histogram Density + Smooth PDF Curve)
+        const { bins, binWidth, maxVal } = dist.getBinsAndPDF(dist.params, samples);
+        const total = samples.length;
+        const empDensities = bins.map(b => total === 0 ? 0 : (b.count / total) / binWidth);
+
+        const maxDens = Math.max(
+          0.05,
+          ...bins.map(b => b.pdf),
+          ...empDensities
+        ) * 1.18;
+
+        drawAxesAndGrid(ctx, pad, plotW, plotH, maxDens, 'Density f(x)');
+
+        const slotW = plotW / bins.length;
+        bins.forEach((b, idx) => {
+          const bx = pad.left + idx * slotW;
+          const empH = (empDensities[idx] / maxDens) * plotH;
+          if (empH > 0) {
+            ctx.fillStyle = 'rgba(180, 83, 9, 0.72)';
+            ctx.beginPath();
+            ctx.roundRect(bx + 1, pad.top + plotH - empH, Math.max(2, slotW - 2), empH, [4, 4, 0, 0]);
+            ctx.fill();
+          }
+
+          if (idx % 2 === 0) {
+            ctx.fillStyle = '#4A3525';
+            ctx.font = '600 10px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(b.start.toFixed(0), bx, pad.top + plotH + 18);
+          }
+        });
+        // End tick
+        ctx.fillStyle = '#4A3525';
+        ctx.font = '600 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(maxVal.toFixed(0), pad.left + plotW, pad.top + plotH + 18);
+
+        // Smooth Theoretical PDF Curve
+        ctx.save();
+        ctx.strokeStyle = '#15803D';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        const steps = 80;
+        for (let s = 0; s <= steps; s++) {
+          const xVal = (s / steps) * maxVal;
+          let pdfVal = 0;
+          if (currentKey === 'exponential') {
+            const r = dist.params.lambda / 60;
+            pdfVal = r * Math.exp(-r * xVal);
+          } else if (currentKey === 'uniform') {
+            pdfVal = 1 / dist.params.b;
+          } else if (currentKey === 'normal') {
+            const mu = 5.0;
+            const sigma = Math.sqrt((100 / 12) / dist.params.N);
+            pdfVal = (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((xVal - mu) / sigma, 2));
+          }
+          const px = pad.left + (s / steps) * plotW;
+          const py = pad.top + plotH - (pdfVal / maxDens) * plotH;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawAxesAndGrid(ctx, pad, plotW, plotH, maxY, yLabel) {
+      // Horizontal gridlines
+      ctx.strokeStyle = '#EFE6DA';
+      ctx.lineWidth = 1;
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const y = pad.top + plotH - (i / ticks) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        const val = (i / ticks) * maxY;
+        ctx.fillStyle = '#7A6252';
+        ctx.font = '500 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(2), pad.left - 6, y + 3);
+      }
+
+      // Axes lines
+      ctx.strokeStyle = '#C7B4A2';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+
+      // Y-axis title
+      ctx.save();
+      ctx.translate(13, pad.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#6B5344';
+      ctx.font = '700 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. ANIMATED COFFEE SHOP CANVAS SCENE (Door, Inside Bell, Clock, Barista)
+    // =========================================================================
+    function animateCafeLoop() {
+      const canvas = document.getElementById('cafeCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+
+      if (rect.width > 0 && rect.height > 0) {
+        if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Virtual coordinate system 480 x 300
+        const scaleX = rect.width / 480;
+        const scaleY = rect.height / 300;
+        ctx.scale(scaleX, scaleY);
+
+        renderCafeScene(ctx);
+        ctx.restore();
+      }
+
+      // Physics updates
+      cafeState.steamPhase += 0.06;
+      // Spring-damper physics for the golden shop bell
+      const springK = 0.08;
+      const damping = 0.92;
+      const accel = -springK * cafeState.bellAngle;
+      cafeState.bellVelocity = (cafeState.bellVelocity + accel) * damping;
+      cafeState.bellAngle += cafeState.bellVelocity;
+
+      // Update walking customers
+      cafeState.customers.forEach(c => {
+        c.age += 1;
+        if (c.x < c.targetX) {
+          c.x += (c.targetX - c.x) * 0.06;
+        }
+        if (c.age > 170) {
+          c.alpha = Math.max(0, c.alpha - 0.025);
+        }
+      });
+      cafeState.customers = cafeState.customers.filter(c => c.alpha > 0.02);
+
+      requestAnimationFrame(animateCafeLoop);
+    }
+
+    function renderCafeScene(ctx) {
+      // 1. Warm Café Wall & Wooden Floor
+      ctx.fillStyle = '#FDF6EC';
+      ctx.fillRect(0, 0, 480, 235);
+
+      // Wainscoting lower wall wood paneling
+      ctx.fillStyle = '#EAD8C3';
+      ctx.fillRect(0, 165, 480, 70);
+      ctx.strokeStyle = '#D4BEA5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 165);
+      ctx.lineTo(480, 165);
+      ctx.stroke();
+
+      // Floor
+      ctx.fillStyle = '#8C5A3C';
+      ctx.fillRect(0, 235, 480, 65);
+      ctx.strokeStyle = '#6E432A';
+      ctx.lineWidth = 1.5;
+      for (let fy = 252; fy < 300; fy += 18) {
+        ctx.beginPath();
+        ctx.moveTo(0, fy);
+        ctx.lineTo(480, fy);
+        ctx.stroke();
+      }
+
+      // 2. Cozy Hanging Pendant Lights
+      [195, 365].forEach(lx => {
+        ctx.strokeStyle = '#3E2723';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, 32);
+        ctx.stroke();
+
+        // Warm glow
+        const grad = ctx.createRadialGradient(lx, 46, 2, lx, 55, 45);
+        grad.addColorStop(0, 'rgba(253, 224, 71, 0.45)');
+        grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(lx, 55, 45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lampshade
+        ctx.fillStyle = '#B45309';
+        ctx.beginPath();
+        ctx.moveTo(lx - 14, 42);
+        ctx.lineTo(lx + 14, 42);
+        ctx.lineTo(lx + 8, 30);
+        ctx.lineTo(lx - 8, 30);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 3. WALL CLOCK + DIGITAL STOPWATCH TIMER (Center-Left Wall)
+      drawWallClockAndTimer(ctx, 155, 68);
+
+      // 4. CAFÉ ENTRANCE DOOR ON LEFT + GOLDEN BELL HANGING INSIDE TOP FRAME
+      drawEntranceDoorAndBell(ctx);
+
+      // 5. ESPRESSO COUNTER & BARISTA ON RIGHT
+      drawEspressoCounter(ctx);
+
+      // 6. WALKING CUSTOMERS WITH SPEECH BUBBLES
+      cafeState.customers.forEach(c => drawCustomerSprite(ctx, c));
+    }
+
+    function drawEntranceDoorAndBell(ctx) {
+      // Door frame
+      ctx.fillStyle = '#5C3A21';
+      ctx.fillRect(14, 48, 86, 187);
+
+      // Glass door interior view (warm street outside)
+      ctx.fillStyle = '#DCEEFB';
+      ctx.fillRect(22, 56, 70, 179);
+
+      // Wooden door panes
+      ctx.strokeStyle = '#6E472B';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 58, 66, 175);
+      ctx.beginPath();
+      ctx.moveTo(24, 155);
+      ctx.lineTo(90, 155);
+      ctx.stroke();
+
+      // Door handle
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(81, 148, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // "OPEN" sign hanging on glass
+      ctx.fillStyle = '#991B1B';
+      ctx.beginPath();
+      ctx.roundRect(38, 108, 38, 18, 4);
+      ctx.fill();
+      ctx.fillStyle = '#FEF3C7';
+      ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OPEN', 57, 120);
+
+      // GOLDEN BELL INSIDE TOP OF DOORFRAME (Swinging!)
+      const pivotX = 57;
+      const pivotY = 58;
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(cafeState.bellAngle);
+
+      // Bracket
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 8);
+      ctx.stroke();
+
+      // Bell dome
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(0, 14, 9, Math.PI, 0, false);
+      ctx.lineTo(12, 22);
+      ctx.lineTo(-12, 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#B45309';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Clapper
+      ctx.fillStyle = '#78350F';
+      ctx.beginPath();
+      ctx.arc(0, 23, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Ring waves when bell is swinging!
+      if (Math.abs(cafeState.bellAngle) > 0.03 || Math.abs(cafeState.bellVelocity) > 0.01) {
+        ctx.strokeStyle = '#D97706';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(pivotX + 16, pivotY + 15, 7, -0.5, 0.5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(pivotX - 16, pivotY + 15, 7, Math.PI - 0.5, Math.PI + 0.5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#B45309';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Ding! 🔔', pivotX + 24, pivotY + 18);
+      }
+    }
+
+    function drawWallClockAndTimer(ctx, cx, cy) {
+      // Analog clock face
+      ctx.fillStyle = '#FFFDF9';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#5C3A21';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Clock hands driven by simMinutes
+      const minAngle = ((cafeState.simMinutes % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+      const hrAngle = (((cafeState.simMinutes / 60) % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+
+      ctx.strokeStyle = '#2C1E16';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(hrAngle) * 12, cy + Math.sin(hrAngle) * 12);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#DC2626';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(minAngle) * 17, cy + Math.sin(minAngle) * 17);
+      ctx.stroke();
+
+      // Digital Timer Badge below clock
+      const hrs = Math.floor((cafeState.simMinutes / 60) % 24);
+      const mins = Math.floor(cafeState.simMinutes % 60);
+      const timeStr = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+
+      ctx.fillStyle = '#2C1E16';
+      ctx.beginPath();
+      ctx.roundRect(cx - 28, cy + 28, 56, 18, 5);
+      ctx.fill();
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(timeStr, cx, cy + 40);
+
+      // If Exponential or Uniform, show Stopwatch Gap Pill
+      if ((currentKey === 'exponential' || currentKey === 'uniform') && cafeState.lastStopwatchMin > 0) {
+        ctx.fillStyle = '#FEF3C7';
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 38, cy + 50, 76, 17, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#92400E';
+        ctx.font = 'bold 9px JetBrains Mono, monospace';
+        ctx.fillText(`⏱ ${cafeState.lastStopwatchMin.toFixed(1)} min`, cx, cy + 61);
+      }
+    }
+
+    function drawEspressoCounter(ctx) {
+      // Barista behind counter
+      const bx = 395;
+      const by = 148;
+      // Head
+      ctx.fillStyle = '#F3C69F';
+      ctx.beginPath();
+      ctx.arc(bx, by - 18, 12, 0, Math.PI * 2);
+      ctx.fill();
+      // Cap
+      ctx.fillStyle = '#2C1E16';
+      ctx.beginPath();
+      ctx.arc(bx, by - 22, 12, Math.PI, 0);
+      ctx.fill();
+      // Apron torso
+      ctx.fillStyle = '#15803D';
+      ctx.beginPath();
+      ctx.roundRect(bx - 15, by - 5, 30, 35, 6);
+      ctx.fill();
+
+      // Wooden Counter Desk
+      ctx.fillStyle = '#6E432A';
+      ctx.fillRect(320, 172, 148, 63);
+      ctx.fillStyle = '#4A2C1B';
+      ctx.fillRect(316, 168, 156, 8);
+
+      // Espresso Machine on Counter
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.roundRect(332, 132, 42, 36, 5);
+      ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(338, 140, 30, 12);
+
+      // Rising Steam from Espresso Machine
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.lineWidth = 2;
+      for (let s = 0; s < 2; s++) {
+        const sx = 348 + s * 10 + Math.sin(cafeState.steamPhase + s) * 3;
+        ctx.beginPath();
+        ctx.moveTo(sx, 128);
+        ctx.quadraticCurveTo(sx - 4, 118, sx + 2, 108);
+        ctx.stroke();
+      }
+
+      // Menu Board on Back Wall
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.roundRect(245, 58, 86, 52, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#92400E';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = 'bold 9px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CAFÉ MENU', 288, 72);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '8px Inter, sans-serif';
+      ctx.fillText('☕ Espresso (X=1)', 288, 86);
+      ctx.fillText('🍵 Latte/Tea (X=0)', 288, 99);
+    }
+
+    function drawCustomerSprite(ctx, c) {
+      ctx.save();
+      ctx.globalAlpha = c.alpha;
+
+      const x = c.x;
+      const y = 205;
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 32, 14, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legs
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y + 12);
+      ctx.lineTo(x - 6, y + 30);
+      ctx.moveTo(x + 5, y + 12);
+      ctx.lineTo(x + 6, y + 30);
+      ctx.stroke();
+
+      // Body
+      ctx.fillStyle = c.shirtColor;
+      ctx.beginPath();
+      ctx.roundRect(x - 11, y - 10, 22, 24, 6);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#F3C69F';
+      ctx.beginPath();
+      ctx.arc(x, y - 21, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Speech Bubble above customer
+      ctx.font = 'bold 10px Inter, sans-serif';
+      const textW = ctx.measureText(c.bubbleText).width + 16;
+      const bx = Math.max(85, Math.min(470 - textW, x - textW / 2));
+      const by = y - 58;
+
+      ctx.fillStyle = c.isEspresso ? '#FEF3C7' : '#FFFFFF';
+      ctx.strokeStyle = c.isEspresso ? '#D97706' : '#94A3B8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, textW, 20, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#2C1E16';
+      ctx.textAlign = 'center';
+      ctx.fillText(c.bubbleText, bx + textW / 2, by + 13.5);
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      drawDistributionChart();
+    });
+
+    window.onload = function () {
+      initTabs();
+      selectDistribution('bernoulli');
+      animateCafeLoop();
+    };
+  </script>
+</body>
+</html>
